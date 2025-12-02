@@ -5,7 +5,7 @@
 #include "svdpi.h"
 #include INCLUDE_DPIC
 
-#define ROM rom_0
+#define ROM rom_1
 
 // 1+2+...+10
 uint8_t rom_0[16] = {
