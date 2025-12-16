@@ -12,7 +12,7 @@ Simulation is performed with **Verilator**, which compiles the RTL into a high-p
 
 ## sISA
 
-```assembly
+```text
  7 6  5 4   3 2   1 0
 +----+----+-----+-----+
 | 00 | rd | rs1 | rs2 | R[rd]=R[rs1]+R[rs2]       # add指令, 寄存器相加
@@ -32,7 +32,6 @@ Implement a 16×8-bit ROM. The ROM stores the following fixed programs:
 ### Program 1: Compute 1 + 2 + ... + 10
 
 ```assembly
-Program 1: Compute 1 + 2 + ... + 10
 # Compute 1 + 2 + ... + 10
 li   10   r0        # r0 stores 10 as the termination flag
 li   1    r1        # r1 stores 1 as the step size
@@ -43,13 +42,8 @@ bner0     3    r2   # if r2 != r0 (10), jump back to 'add r2 r2 r1'
 out            r3   # output r3
 
 # Binary
-10001010
-10010001
-10100000
-00101001
-00111110
-11001110
-01000011
+10001010 10010001 10100000 00101001
+00111110 11001110 01000011 00000000
 
 # Hex
 0x8A, 0x91, 0xA0, 0x29,
@@ -69,13 +63,8 @@ bner0     3    r2   # if r2 != r0 (11), jump back to 'add r2 r2 r1'
 out            r3   # output r3
 
 # Binary
-10001011
-10010010
-10100001
-00111110
-00101001
-11001110
-01000011
+10001011 10010010 10100001 00111110
+00101001 11001110 01000011 00000000
 
 # Hex
 0x8B, 0x92, 0xA1, 0x3E,
@@ -85,6 +74,15 @@ out            r3   # output r3
 ## NVBoard Support
 
 This project supports [NVBoard](https://github.com/NJU-ProjectN/nvboard), using the onboard 7-segment displays to show the final computation result of the program executed by the processor.
+
+## STA
+
+For more information, see[OSCPU/yosys-sta](https://github.com/OSCPU/yosys-sta).
+
+```bash
+# environment variable YOSYS_STA_HOME must be set
+export YOSYS_STA_HOME=/path/to/yosys-sta
+```
 
 ## Project Structure
 
@@ -99,7 +97,8 @@ This project supports [NVBoard](https://github.com/NJU-ProjectN/nvboard), using 
 │   ├── rom.cpp       # ROM implementation (DPI-C), provides instruction fetch for the CPU.
 │   ├── sim_main.cpp  # Verilator simulation entry point.
 │   └── trap.cpp      # Trap handler for terminating or observing program execution.
-├── Makefile
+├── Makefile          # Rules for build and simulation
+├── sta.mk            # Rules for STA based on yosys-sta
 ├── README.md
 └── vsrc
     ├── core
@@ -117,6 +116,20 @@ This project supports [NVBoard](https://github.com/NJU-ProjectN/nvboard), using 
     ├── filelist.mk
     └── top.v                # Top module connecting sCPU with display devices.
 ```
+
+## Build and Run
+
+```bash
+# Simulation (NVBoard support)
+make sim
+
+# Simulation with wave display
+make wave
+
+# STA based on yosys-sta
+make sta
+```
+
 
 > [!NOTE]
 >

@@ -1,6 +1,7 @@
 TOP_NAME = top
 
-BUILD_DIR = ./build
+PROJ_HOME = $(shell pwd)
+BUILD_DIR = $(PROJ_HOME)/build
 OBJ_DIR = $(BUILD_DIR)/obj_dir
 BIN = $(BUILD_DIR)/$(TOP_NAME)
 
@@ -9,8 +10,8 @@ VERILATOR_CFLAGS += -MMD --build -cc -j 0 \
 				-O3 --x-assign fast --x-initial fast --noassert
 
 WAVE_DISPLAY = gtkwave
-WAVE_TYPE = fst
-WAVE_FILE = $(BUILD_DIR)/V$(TOP_NAME).$(WAVE_TYPE)
+WAVE_TYPE ?= fst
+WAVE_FILE  = $(BUILD_DIR)/V$(TOP_NAME).$(WAVE_TYPE)
 VERILATOR_CFLAGS += --trace-$(WAVE_TYPE)
 DEFINES += -DTOP_NAME="V$(TOP_NAME)" -DWAVE_TYPE="$(WAVE_TYPE)"
 
@@ -19,8 +20,10 @@ NXDC_FILES = $(abspath constr/$(TOP_NAME).nxdc)
 $(shell mkdir -p $(BUILD_DIR))
 
 # project source
-include vsrc/filelist.mk
-include csrc/filelist.mk
+# Include all filelist.mk to merge file lists
+FILELIST_MK = $(shell find -L . -name "filelist.mk")
+include $(FILELIST_MK)
+VSRC += $(VSRC_C) $(VSRC_D)
 
 # constraint file
 SRC_AUTO_BIND = $(abspath $(BUILD_DIR)/auto_bind.cpp)
@@ -49,6 +52,10 @@ wave: sim
 	@$(WAVE_DISPLAY) $(WAVE_FILE)
 
 clean:
-	rm -rf $(BUILD_DIR)
+	-rm -rf $(BUILD_DIR)
 
-.PHONY: sim wave nvboard clean
+include sta.mk
+
+clean-all: clean clean-sta
+
+.PHONY: sim wave clean clean-all

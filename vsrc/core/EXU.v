@@ -1,6 +1,6 @@
 // EXecution Unit
 module EXU (
-        input [3:0] en_isa,   // add, li, , bner0
+        input [3:0] en_isa,   // add, out, li, bner0
         input [7:0] rs_data1,
         input [7:0] rs_data2,
         input [3:0] imm,

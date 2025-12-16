@@ -1,7 +1,7 @@
 module sCPU (
-        input clk,
-        input arst,
-        output reg [7:0] out_data
+        input  wire clk,
+        input  wire arst,
+        output wire [7:0] out_data
     );
 
     reg [3:0] pc, npc;  // PC
@@ -11,8 +11,8 @@ module sCPU (
         arst_p <= arst;
     end
 
-    always @(posedge clk, posedge arst) begin
-        if (arst | arst_p) begin
+    always @(posedge clk) begin
+        if (arst_p) begin
             pc <= 4'b0;
         end
         else begin
@@ -21,12 +21,14 @@ module sCPU (
     end
 
     reg trap;
+`ifndef SYNTHESIS
     import "DPI-C" function void set_trap();
     always @(posedge clk, posedge trap) begin
         if (trap) begin
             set_trap();
         end
     end
+`endif
 
     reg [1:0] rd, rs1, rs2;
     reg [7:0] rd_data, rs_data1, rs_data2;
@@ -46,6 +48,8 @@ module sCPU (
     
     reg [7:0] inst;
     IFU u_IFU(
+        .clk    (clk   ),
+        .arst   (arst  ),
         .pc   	(pc    ),
         .inst 	(inst  )
     );

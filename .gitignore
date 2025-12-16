@@ -12,3 +12,4 @@
 !.clang-format
 !README.md
 build/
+result/

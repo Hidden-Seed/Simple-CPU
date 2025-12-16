@@ -1,1 +1,2 @@
-VSRC := $(shell find vsrc -type f \( -name "*.v" -o -name "*.sv" \))
+VSRC := $(abspath $(wildcard $(PROJ_HOME)/vsrc/*.v))  \
+        $(abspath $(wildcard $(PROJ_HOME)/vsrc/*.sv)) 
